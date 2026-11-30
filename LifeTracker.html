@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Life & Health Pulse</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --health: #10b981;
+      --bio: #f59e0b;
+      --focus: #818cf8;
+      --distract: #f43f5e;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; padding: 16px; background: var(--bg); color: var(--text);
+      max-width: 720px; margin-inline: auto; padding-bottom: 80px;
+    }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    h1 { font-size: 1.35rem; margin: 0; }
+    .date-badge { font-size: 0.85rem; color: var(--accent); background: rgba(56,189,248,0.12); padding: 6px 10px; border-radius: 8px; }
+    
+    /* Summary Bar */
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px;
+    }
+    .stat-box {
+      background: var(--card); padding: 10px 8px; border-radius: 10px; text-align: center;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .stat-num { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+    .stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+
+    /* Input Section */
+    .card {
+      background: var(--card); padding: 16px; border-radius: 14px; margin-bottom: 18px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .section-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0 0 10px 0; }
+    .note-input {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155;
+      background: #0f172a; color: var(--text); font-size: 0.95rem; margin-bottom: 12px;
+    }
+    .btn-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    @media (min-width: 540px) { .btn-grid { grid-template-columns: repeat(4, 1fr); } }
+    button.log-btn {
+      border: none; border-radius: 10px; padding: 14px 10px; font-weight: 600; font-size: 0.9rem;
+      color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      transition: transform 0.1s ease, opacity 0.15s;
+    }
+    button.log-btn:active { transform: scale(0.96); }
+    .c-bio { background: rgba(245, 158, 11, 0.2); border: 1px solid var(--bio); color: #fcd34d; }
+    .c-health { background: rgba(16, 185, 129, 0.2); border: 1px solid var(--health); color: #6ee7b7; }
+    .c-focus { background: rgba(129, 140, 248, 0.2); border: 1px solid var(--focus); color: #c7d2fe; }
+    .c-dist { background: rgba(244, 63, 94, 0.2); border: 1px solid var(--distract); color: #fda4af; }
+
+    /* Log Feed */
+    .controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .action-btn {
+      background: #334155; color: var(--text); border: none; padding: 8px 12px;
+      border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .action-btn.primary { background: var(--accent); color: #0f172a; }
+    .log-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-cat { font-weight: 600; font-size: 0.95rem; }
+    .log-note { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .log-time { font-size: 0.8rem; color: var(--accent); text-align: right; }
+    .del-btn { background: none; border: none; color: #64748b; font-size: 1rem; margin-left: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Life & Health Pulse</h1>
+    <div class="date-badge" id="todayDate"></div>
+  </header>
+
+  <div class="summary-grid">
+    <div class="stat-box"><div class="stat-num" id="statBio">0</div><div class="stat-label">Bio / Bathroom</div></div>
+    <div class="stat-box"><div class="stat-num" id="statIntake">0</div><div class="stat-label">Food & Water</div></div>
+    <div class="stat-box"><div class="stat-num" id="statProd">0</div><div class="stat-label">Work & Fitness</div></div>
+    <div class="stat-box"><div class="stat-num" id="statDist">0</div><div class="stat-label">Social & Distract</div></div>
+  </div>
+
+  <div class="card">
+    <p class="section-title">1. Optional Details (Amount, Meal, Duration, Mood)</p>
+    <input type="text" id="noteInput" class="note-input" placeholder="e.g., 500ml water, Lunch: rice & stew, 30m walk, TikTok..." />
+    
+    <p class="section-title">2. Tap Activity to Log Now</p>
+    <div class="btn-grid">
+      <button class="log-btn c-bio" onclick="addLog('Urination', 'bio')">💧 Urination</button>
+      <button class="log-btn c-bio" onclick="addLog('Bowel Movement', 'bio')">🚽 Bowel Mov.</button>
+      <button class="log-btn c-health" onclick="addLog('Drink Water', 'intake')">🥤 Drink Water</button>
+      <button class="log-btn c-health" onclick="addLog('Eat Food', 'intake')">🍽️ Eat Food</button>
+      <button class="log-btn c-focus" onclick="addLog('Exercise', 'prod')">🏃 Exercise</button>
+      <button class="log-btn c-focus" onclick="addLog('Daily Work', 'prod')">💼 Daily Work</button>
+      <button class="log-btn c-dist" onclick="addLog('Social Activity', 'dist')">🗣️ Social</button>
+      <button class="log-btn c-dist" onclick="addLog('Distraction', 'dist')">📱 Distraction</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="controls">
+      <p class="section-title" style="margin:0;">Today's Timeline</p>
+      <div>
+        <button class="action-btn primary" onclick="exportCSV()">⬇ Export CSV</button>
+      </div>
+    </div>
+    <div id="logList"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'life_health_pulse_logs_v1';
+    let logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+    function formatToday() {
+      return new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+    document.getElementById('todayDate').textContent = formatToday();
+
+    function addLog(category, group) {
+      const noteEl = document.getElementById('noteInput');
+      const now = new Date();
+      const entry = {
+        id: Date.now(),
+        date: now.toISOString().split('T')[0],
+        time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        timestamp: now.toISOString(),
+        category,
+        group,
+        note: noteEl.value.trim()
+      };
+      logs.unshift(entry);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      noteEl.value = '';
+      render();
+    }
+
+    function deleteLog(id) {
+      logs = logs.filter(item => item.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      render();
+    }
+
+    function render() {
+      const todayStr = new Date().toISOString().split('T')[0];
+      const todayLogs = logs.filter(l => l.date === todayStr);
+
+      document.getElementById('statBio').textContent = todayLogs.filter(l => l.group === 'bio').length;
+      document.getElementById('statIntake').textContent = todayLogs.filter(l => l.group === 'intake').length;
+      document.getElementById('statProd').textContent = todayLogs.filter(l => l.group === 'prod').length;
+      document.getElementById('statDist').textContent = todayLogs.filter(l => l.group === 'dist').length;
+
+      const listEl = document.getElementById('logList');
+      if (todayLogs.length === 0) {
+        listEl.innerHTML = '<p style="color:#64748b; font-size:0.9rem; text-align:center;">No activities logged today yet.</p>';
+        return;
+      }
+
+      listEl.innerHTML = todayLogs.map(item => `
+        <div class="log-item">
+          <div>
+            <div class="log-cat">${item.category}</div>
+            ${item.note ? `<div class="log-note">${item.note}</div>` : ''}
+          </div>
+          <div style="display:flex; align-items:center;">
+            <div class="log-time">${item.time}</div>
+            <button class="del-btn" onclick="deleteLog(${item.id})" title="Delete">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function exportCSV() {
+      if (logs.length === 0) return alert('No data to export yet.');
+      const headers = ['Date', 'Time', 'Category', 'Group', 'Notes', 'ISO_Timestamp'];
+      const rows = logs.map(l => [
+        l.date,
+        `"${l.time}"`,
+        `"${l.category}"`,
+        l.group,
+        `"${(l.note || '').replace(/"/g, '""')}"`,
+        l.timestamp
+      ].join(','));
+      
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+      const link = document.createElement('a');
+      link.setAttribute('href', encodeURI(csvContent));
+      link.setAttribute('download', `Life_Health_Log_${new Date().toISOString().split('T')[0]}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    render();
+  </script>
+</body>
+</html>
